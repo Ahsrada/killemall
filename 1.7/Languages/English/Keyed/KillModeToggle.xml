@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_Gizmo_Toggle_Label>Kill'em All</KEA_Gizmo_Toggle_Label>
+  <KEA_Gizmo_Toggle_Description>Toggle assault. Assaulting pawns seek out and attack enemies. You can enable automatic go-juice use at 10% rest or less in mod settings.</KEA_Gizmo_Toggle_Description>
+  <KEA_Gizmo_Defending_Description>Defending. Activate to switch to assault and take manual control of this pawn's draft. Undraft the pawn yourself when finished.</KEA_Gizmo_Defending_Description>
+</LanguageData>

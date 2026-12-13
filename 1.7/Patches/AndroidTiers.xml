@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+	<Operation Class="PatchOperationSequence">
+		<success>Always</success>
+		<operations>
+			<li Class="PatchOperationInsert">
+				<xpath>*/ThinkTreeDef[defName = "AndroidLike"]/thinkRoot[@Class = "ThinkNode_Priority"]/subNodes/li[@Class="ThinkNode_QueuedJob"]</xpath>  
+				<value>
+					<li Class="KillEmAll.ThinkNode_ConditionalKillMode">
+					  <subNodes>
+						<li Class="KillEmAll.JobGiver_EvadeHazard"/>
+						<li Class="KillEmAll.JobGiver_DefendArea"/>
+						<li Class="KillEmAll.ThinkNode_ConditionalAssault">
+						  <subNodes>
+							<li Class="JobGiver_MoveToStandable"/>
+							<li Class="KillEmAll.JobGiver_KillModeFightEnemies">
+							  <targetAcquireRadius>200</targetAcquireRadius>
+							  <targetKeepRadius>72</targetKeepRadius>
+							</li>
+							<li Class="KillEmAll.JobGiver_GoWithinRangeOfHostile" />
+						  </subNodes>
+						</li>
+					  </subNodes>
+					</li>
+				</value>
+			</li>
+		</operations>
+	</Operation>
+</Patch>

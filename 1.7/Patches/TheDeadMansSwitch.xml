@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>The Dead Man's Switch</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThinkTreeDef[defName = "DMS_Mechanoid" or defName = "DMS_HumanlikeMech"]/thinkRoot[@Class = "ThinkNode_Priority"]/subNodes/li[@Class="ThinkNode_ConditionalOfPlayerFaction"]/subNodes</xpath>
+          <order>Prepend</order>
+          <value>
+            <li Class="KillEmAll.ThinkNode_ConditionalKillMode">
+              <subNodes>
+                <li Class="KillEmAll.JobGiver_EvadeHazard"/>
+                <li Class="KillEmAll.JobGiver_DefendArea"/>
+                <li Class="KillEmAll.ThinkNode_ConditionalAssault">
+                  <subNodes>
+                    <li Class="JobGiver_MoveToStandable"/>
+                    <li Class="KillEmAll.JobGiver_KillModeFightEnemies">
+                      <targetAcquireRadius>200</targetAcquireRadius>
+                      <targetKeepRadius>72</targetKeepRadius>
+                      <needLOSToAcquireNonPawnTargets>true</needLOSToAcquireNonPawnTargets>
+                    </li>
+                    <li Class="KillEmAll.JobGiver_GoWithinRangeOfHostile"/>
+                  </subNodes>
+                </li>
+              </subNodes>
+            </li>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>

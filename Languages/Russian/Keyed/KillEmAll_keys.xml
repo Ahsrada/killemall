@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_Reason_Downed>Нельзя активировать «Kill'em All» для поверженной пешки.</KEA_Reason_Downed>
+  <KEA_Gizmo_Melee_Label>Kill'em All (б)</KEA_Gizmo_Melee_Label>
+  <KEA_Gizmo_Melee_Description>Активировать режим «Kill'em All» для бойца ближнего боя.</KEA_Gizmo_Melee_Description>
+  <KEA_Gizmo_Ranged_Label>Kill'em All (д)</KEA_Gizmo_Ranged_Label>
+  <KEA_Gizmo_Ranged_Description>Активировать режим «Kill'em All» для бойца дальнего боя.</KEA_Gizmo_Ranged_Description>
+</LanguageData>

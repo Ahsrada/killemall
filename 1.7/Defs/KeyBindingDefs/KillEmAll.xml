@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <KeyBindingCategoryDef>
+    <defName>KEA_KillEmAll</defName>
+    <label>Kill'em All</label>
+  </KeyBindingCategoryDef>
+  <KeyBindingDef>
+    <defName>KEA_ToggleKillMode</defName>
+    <label>Toggle Kill'em All</label>
+    <category>KEA_KillEmAll</category>
+    <defaultKeyCodeA>F</defaultKeyCodeA>
+  </KeyBindingDef>
+</Defs>

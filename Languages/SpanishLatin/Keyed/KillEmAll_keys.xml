@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<KEA_Reason_Downed>No se puede activar Kill'em All en un colono derribado.</KEA_Reason_Downed>
+	<KEA_Gizmo_Melee_Label>Kill'em All (L)</KEA_Gizmo_Melee_Label>
+	<KEA_Gizmo_Melee_Description>Activar Kill'em All en un colono luchador.</KEA_Gizmo_Melee_Description>
+	<KEA_Gizmo_Ranged_Label>Kill'em All (T)</KEA_Gizmo_Ranged_Label>
+	<KEA_Gizmo_Ranged_Description>Activar Kill'em All en un colono tirador.</KEA_Gizmo_Ranged_Description>
+</LanguageData>

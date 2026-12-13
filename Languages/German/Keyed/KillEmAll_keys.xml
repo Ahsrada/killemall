@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<KEA_Reason_Downed>Kill'em All kann nicht für bewusstlose Charaktere aktiviert werden.</KEA_Reason_Downed>
+	<KEA_Gizmo_Melee_Label>Kill'em All (N)</KEA_Gizmo_Melee_Label>
+	<KEA_Gizmo_Melee_Description>Kill'em All für den Nahkampf aktivieren.</KEA_Gizmo_Melee_Description>
+	<KEA_Gizmo_Ranged_Label>Kill'em All (F)</KEA_Gizmo_Ranged_Label>
+	<KEA_Gizmo_Ranged_Description>Kill'em All für den Fernkampf aktivieren.</KEA_Gizmo_Ranged_Description>
+</LanguageData>

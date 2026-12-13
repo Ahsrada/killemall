@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_Reason_Downed>쓰러진 폰은 Kill'em All를 사용할 수 없습니다.</KEA_Reason_Downed>
+  <KEA_Gizmo_Melee_Label>Kill'em All (근접)</KEA_Gizmo_Melee_Label>
+  <KEA_Gizmo_Melee_Description>근접 무기를 사용하는 폰에게 "Kill'em All"를 활성화합니다.</KEA_Gizmo_Melee_Description>
+  <KEA_Gizmo_Ranged_Label>Kill'em All (원거리)</KEA_Gizmo_Ranged_Label>
+  <KEA_Gizmo_Ranged_Description>원거리 무기를 사용하는 폰에게 "Kill'em All"를 활성화합니다.</KEA_Gizmo_Ranged_Description>
+
+</LanguageData>

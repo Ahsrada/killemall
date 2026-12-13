@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_AutoDraft_Label>Auto-draft</KEA_AutoDraft_Label>
+  <KEA_AutoDraft_Description>Draft this colonist and activate Kill'em All when enemies approach Home. You can also enable automatic drafting when raiders begin their assault.</KEA_AutoDraft_Description>
+  <KEA_Settings_AutoDraft>Enable auto-draft</KEA_Settings_AutoDraft>
+  <KEA_Settings_AutoDraftTip>When off, no colonist is drafted automatically and the Auto-draft button is hidden.</KEA_Settings_AutoDraftTip>
+  <KEA_Settings_Radius>Detection distance from the home area: {0} tiles</KEA_Settings_Radius>
+  <KEA_Settings_DraftOnRaidAssault>Also draft when raiders begin their assault</KEA_Settings_DraftOnRaidAssault>
+  <KEA_Settings_DraftOnRaidAssaultTip>Mobilize enrolled colonists when raiders start attacking this settlement, even outside the Home detection range.</KEA_Settings_DraftOnRaidAssaultTip>
+  <KEA_Settings_AutoDraftOrder>Order for newly drafted colonists</KEA_Settings_AutoDraftOrder>
+  <KEA_Settings_Assault>Assault</KEA_Settings_Assault>
+  <KEA_Settings_Defend>Defend</KEA_Settings_Defend>
+  <KEA_Settings_DefenseAreaHint>Defenders use Home by default. To set a different line, click the shield beside an allowed area in Manage areas. Melee defenders who cannot engage there can pursue enemies inside Home.</KEA_Settings_DefenseAreaHint>
+  <KEA_DefenseArea_Select>Use this allowed area as the settlement's defense line.</KEA_DefenseArea_Select>
+  <KEA_DefenseArea_Clear>Selected defense line. Click to clear the selection.</KEA_DefenseArea_Clear>
+  <KEA_Settings_EvadeHazards>Evade grenades, fire, explosives, and tox gas during automatic combat</KEA_Settings_EvadeHazards>
+  <KEA_Settings_EvadeHazardsTip>During assault or defense, move out of incoming explosions, burning fuses, ground fire, and tox gas (unless immune). Defenders stay inside the defense line when possible.</KEA_Settings_EvadeHazardsTip>
+</LanguageData>

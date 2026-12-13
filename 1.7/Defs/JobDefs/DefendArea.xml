@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>KEA_TakeDefensePost</defName>
+    <driverClass>KillEmAll.JobDriver_TakeDefensePost</driverClass>
+    <reportString>taking up a defensive position.</reportString>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+  </JobDef>
+  <JobDef>
+    <defName>KEA_DefendHomeMelee</defName>
+    <driverClass>KillEmAll.JobDriver_TakeDefensePost</driverClass>
+    <reportString>moving to engage an enemy in Home.</reportString>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+  </JobDef>
+  <JobDef>
+    <defName>KEA_HoldMeleeDefense</defName>
+    <driverClass>KillEmAll.JobDriver_HoldMeleeDefense</driverClass>
+    <reportString>holding position.</reportString>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <suspendable>false</suspendable>
+    <isIdle>true</isIdle>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+  </JobDef>
+  <JobDef>
+    <defName>KEA_EvadeHazard</defName>
+    <driverClass>KillEmAll.JobDriver_EvadeHazard</driverClass>
+    <reportString>evading a hazard.</reportString>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+  </JobDef>
+</Defs>

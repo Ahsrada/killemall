@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<KEA_Reason_Downed>Cannot activate Kill'em All for a downed pawn.</KEA_Reason_Downed>
+	<KEA_Gizmo_Melee_Label>Kill'em All (m)</KEA_Gizmo_Melee_Label>
+	<KEA_Gizmo_Melee_Description>Activate Kill'em All for a melee pawn.</KEA_Gizmo_Melee_Description>
+	<KEA_Gizmo_Ranged_Label>Kill'em All (r)</KEA_Gizmo_Ranged_Label>
+	<KEA_Gizmo_Ranged_Description>Activate Kill'em All for a ranged pawn.</KEA_Gizmo_Ranged_Description>
+</LanguageData>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_Reason_Downed>倒れているポーンはKill'em Allを有効化することはできません。</KEA_Reason_Downed>
+  <KEA_Gizmo_Melee_Label>Kill'em All(殴)</KEA_Gizmo_Melee_Label>
+  <KEA_Gizmo_Melee_Description>近接攻撃武器を装備したポーンのKill'em Allを有効化します。</KEA_Gizmo_Melee_Description>
+  <KEA_Gizmo_Ranged_Label>Kill'em All(銃)</KEA_Gizmo_Ranged_Label>
+  <KEA_Gizmo_Ranged_Description>遠距離攻撃武器を装備したポーンのKill'em Allを有効化します。</KEA_Gizmo_Ranged_Description>
+
+</LanguageData>

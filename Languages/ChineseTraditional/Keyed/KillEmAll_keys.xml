@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KEA_Reason_Downed>無法使一個倒地的士兵激活"Kill'em All"</KEA_Reason_Downed>
+  <KEA_Gizmo_Melee_Label>Kill'em All(近)</KEA_Gizmo_Melee_Label>
+  <KEA_Gizmo_Melee_Description>尋找一個敵人並進行近戰。</KEA_Gizmo_Melee_Description>
+  <KEA_Gizmo_Ranged_Label>Kill'em All(遠)</KEA_Gizmo_Ranged_Label>
+  <KEA_Gizmo_Ranged_Description>尋找一個敵人並進行射擊。</KEA_Gizmo_Ranged_Description>
+
+</LanguageData>

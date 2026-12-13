@@ -1,0 +1,6 @@
+*.vs
+/.tools/
+/dist/
+/1.7/Assemblies/
+Source/SearcAndDestroy/.vs/*
+Source/KillEmAll/obj/*
