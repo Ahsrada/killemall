@@ -18,7 +18,15 @@ internal static class HomeAreaChanges
 
     private static void Postfix(Area __instance)
     {
+        if (__instance is not (Area_Home or Area_Allowed))
+            return;
+        var component = __instance.Map.GetComponent<AutoDraftMap>();
+        if (component == null)
+            return;
         if (__instance is Area_Home)
-            __instance.Map.GetComponent<AutoDraftMap>()?.NotifyHomeAreaChanged();
+            component.NotifyHomeAreaChanged();
+        else if (__instance != component.DefenseArea)
+            return;
+        component.InvalidateDefenseRoutes();
     }
 }

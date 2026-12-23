@@ -35,10 +35,21 @@ internal static class DefenseTactics
 
         AutoDraftMap mapComp = map.GetComponent<AutoDraftMap>();
         int ticks = GenTicks.TicksGame;
-        if (mapComp != null && mapComp.CachedApproachTick >= 0 && mapComp.CachedApproachArea == area &&
-            ticks >= mapComp.CachedApproachTick && ticks < mapComp.CachedApproachTick + ApproachCacheTicks &&
-            threatPos.DistanceToSquared(mapComp.CachedApproachThreatCell) <= ApproachCacheDistSq)
-            return mapComp.CachedApproachPoint;
+        if (mapComp?.ApproachesFor(area) is { } cached)
+        {
+            for (int i = cached.Count - 1; i >= 0; i--)
+            {
+                AutoDraftMap.CachedApproach entry = cached[i];
+                if (ticks < entry.Tick)
+                {
+                    mapComp.ClearApproachCache();
+                    break;
+                }
+                if (entry.Tick >= 0 && ticks - entry.Tick < ApproachCacheTicks &&
+                    threatPos.DistanceToSquared(entry.ThreatCell) <= ApproachCacheDistSq)
+                    return entry.Point;
+            }
+        }
 
         IntVec3 approach = threatPos;
         if (map.pathFinder != null)
@@ -53,13 +64,7 @@ internal static class DefenseTactics
             }
         }
 
-        if (mapComp != null)
-        {
-            mapComp.CachedApproachArea = area;
-            mapComp.CachedApproachThreatCell = threatPos;
-            mapComp.CachedApproachPoint = approach;
-            mapComp.CachedApproachTick = ticks;
-        }
+        mapComp?.CacheApproach(area, threatPos, approach, ticks);
         return approach;
     }
 
@@ -113,19 +118,37 @@ internal static class DefenseTactics
         return nearest;
     }
 
-    internal static float IdealRangedDistance(Verb verb)
+    private static float IdealRangedDistance(float maxRange, float minRange)
     {
-        float maxRange = Math.Max(verb.EffectiveRange, 1f);
-        float minRange = verb.verbProps?.minRange ?? 0f;
         float fraction = maxRange >= 34f ? 0.82f : maxRange >= 24f ? 0.72f : 0.60f;
         return Math.Min(maxRange, Math.Max(minRange + 2f, maxRange * fraction));
     }
 
-    internal static float SafeRangedMinDistance(Verb verb)
+    internal static Pawn MeleeAttacker(Pawn victim)
     {
-        float maxRange = verb.EffectiveRange;
-        float minRange = verb.verbProps?.minRange ?? 0f;
-        return maxRange >= 10f ? Math.Max(minRange + 1.5f, 5f) : minRange;
+        Pawn attacker = victim.mindState?.meleeThreat;
+        if (attacker == null || attacker.Map != victim.Map || !victim.mindState.MeleeThreatStillThreat ||
+            !victim.HostileTo(attacker) || !ReachabilityImmediate.CanReachImmediate(attacker, victim, PathEndMode.Touch))
+            return null;
+
+        // The vanilla threat record can outlive a change of melee target.
+        Job attack = attacker.CurJob;
+        return attack?.def == JobDefOf.AttackMelee && attack.targetA.Thing != victim ? null : attacker;
+    }
+
+    internal static bool InMeleeWithAlly(Pawn shooter, Thing target)
+    {
+        if (target is not Pawn enemy)
+            return false;
+
+        Job attack = enemy.CurJob;
+        if (attack?.def == JobDefOf.AttackMelee && attack.targetA.Thing is Pawn victim &&
+            victim != shooter && victim.Map == shooter.Map && !victim.Dead && !victim.Downed &&
+            !shooter.HostileTo(victim) && ReachabilityImmediate.CanReachImmediate(enemy, victim, PathEndMode.Touch))
+            return true;
+
+        Pawn attacker = MeleeAttacker(enemy);
+        return attacker != null && attacker != shooter && !shooter.HostileTo(attacker);
     }
 
     internal static bool HasFiringLaneToward(Map map, IntVec3 cell, IntVec3 threatPos, float effectiveRange)
@@ -169,14 +192,13 @@ internal static class DefenseTactics
     }
 
     internal static float ScoreRangedPost(Pawn pawn, Verb verb, IntVec3 cell, IntVec3 threatPos,
-        bool canShootTarget, bool hasFiringLane)
+        bool canShootTarget, bool hasFiringLane, float? range = null, float? coverChance = null)
     {
-        Map map = pawn.Map;
-        float cover = CoverUtility.CalculateOverallBlockChance(cell, threatPos, map);
+        float cover = coverChance ?? CoverUtility.CalculateOverallBlockChance(cell, threatPos, pawn.Map);
         float dist = (float)Math.Sqrt(cell.DistanceToSquared(threatPos));
-        float maxRange = Math.Max(verb.EffectiveRange, 1f);
+        float maxRange = Math.Max(range ?? verb.EffectiveRange, 1f);
         float minRange = verb.verbProps?.minRange ?? 0f;
-        float idealRange = IdealRangedDistance(verb);
+        float idealRange = IdealRangedDistance(maxRange, minRange);
         float travel = (float)Math.Sqrt(cell.DistanceToSquared(pawn.Position));
 
         float score = cover * (canShootTarget || hasFiringLane ? 40f : 6f);
@@ -190,8 +212,6 @@ internal static class DefenseTactics
             score += (1f - Math.Abs(dist - idealRange) / maxRange) * 16f;
             if (dist < minRange)
                 score -= 30f;
-            else if (dist < SafeRangedMinDistance(verb))
-                score -= 12f;
         }
         else
         {
@@ -208,10 +228,12 @@ internal static class DefenseTactics
         if (pawn.Faction == null)
             return null;
 
+        Map map = pawn.Map;
         List<IntVec3> allies = null;
-        foreach (Pawn other in pawn.Map.mapPawns.SpawnedPawnsInFaction(pawn.Faction))
+        foreach (Pawn other in map.GetComponent<AutoDraftMap>().ActiveCombatants)
         {
-            if (other == pawn || other.Downed || other.Dead || !KillMode.IsDefending(other) ||
+            if (other == pawn || other.Faction != pawn.Faction || !other.Spawned || other.Map != map || !other.Drafted ||
+                other.Downed || other.Dead || !KillMode.IsDefending(other) ||
                 other.CurrentEffectiveVerb is not { IsMeleeAttack: false })
                 continue;
 
@@ -271,7 +293,8 @@ internal static class DefenseTactics
         return false;
     }
 
-    internal static float ScoreMeleePost(Pawn pawn, IntVec3 cell, IntVec3 threatPos, List<IntVec3> rangedAllies)
+    internal static float ScoreMeleePost(Pawn pawn, IntVec3 cell, IntVec3 threatPos, List<IntVec3> rangedAllies,
+        float best = float.NegativeInfinity)
     {
         Map map = pawn.Map;
         float dist = (float)Math.Sqrt(cell.DistanceToSquared(threatPos));
@@ -286,7 +309,8 @@ internal static class DefenseTactics
             if (cover > 0f && HasWallCornerAmbush(pawn, map, cell))
                 score += 8f;
         }
-        if (InFriendlyFiringLane(cell, threatPos, rangedAllies))
+        // Apply the penalty only when the candidate can improve the current best score.
+        if (score > best && InFriendlyFiringLane(cell, threatPos, rangedAllies))
             score -= 14f;
         return score;
     }

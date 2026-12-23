@@ -8,6 +8,13 @@
     <dropThingBeforeJob>false</dropThingBeforeJob>
   </JobDef>
   <JobDef>
+    <defName>KEA_TakeMeleeCover</defName>
+    <driverClass>KillEmAll.JobDriver_TakeDefensePost</driverClass>
+    <reportString>taking cover to wait in ambush.</reportString>
+    <carryThingAfterJob>true</carryThingAfterJob>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+  </JobDef>
+  <JobDef>
     <defName>KEA_DefendHomeMelee</defName>
     <driverClass>KillEmAll.JobDriver_TakeDefensePost</driverClass>
     <reportString>moving to engage an enemy in Home.</reportString>

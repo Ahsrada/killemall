@@ -51,6 +51,7 @@ internal static class KillMode
         }
 
         data.Order = order;
+        pawn.Map?.GetComponent<AutoDraftMap>()?.SetSpawnedCombatant(pawn, data);
         if (pawn.Spawned && pawn.Drafted && !pawn.Dead)
         {
             pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, true);

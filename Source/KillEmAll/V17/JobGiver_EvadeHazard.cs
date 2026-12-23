@@ -19,31 +19,32 @@ public sealed class JobGiver_EvadeHazard : ThinkNode_JobGiver
     private const int MaxEvadeRadius = 12;
     private const int MaxEvadeCells = 350;
     private const int FailedEvadeRetryTicks = 30;
+    private const float CoverWeight = 2.5f;
 
     protected override Job TryGiveJob(Pawn pawn)
     {
         if (!Base.Settings.EvadeHazards)
             return null;
 
-        ExtendedPawnData data = Base.Instance.ExtendedDataStorage?.GetExistingDataFor(pawn);
-        if (data == null || data.Order == CombatOrder.Off || GenTicks.TicksGame < data.NextHazardEvadeTick)
+        return FindEscapeJob(pawn, Base.Instance.ExtendedDataStorage?.GetExistingDataFor(pawn),
+            pawn.Map?.GetComponent<AutoDraftMap>());
+    }
+
+    internal static Job FindEscapeJob(Pawn pawn, ExtendedPawnData data, AutoDraftMap hazardMap)
+    {
+        CombatOrder order = data?.Order ?? CombatOrder.Off;
+        int tick = GenTicks.TicksGame;
+        if (order == CombatOrder.Off || tick < data.NextHazardEvadeTick)
             return null;
 
-        AutoDraftMap hazardMap = pawn.Map.GetComponent<AutoDraftMap>();
-        if (hazardMap == null || !hazardMap.IsCellHazardous(pawn, pawn.Position))
+        bool? vulnerable = null;
+        if (hazardMap == null || !hazardMap.IsCellHazardous(pawn, pawn.Position, ref vulnerable))
             return null;
 
-        IntVec3 escapeCell = IntVec3.Invalid;
-        if (data.Order == CombatOrder.Defend && hazardMap.DefensePostArea is { TrueCount: > 0 } defendArea)
-            escapeCell = FindSafeEscapeCell(pawn, cell => defendArea[cell], standableOnly: true, avoidFire: true);
-        if (!escapeCell.IsValid)
-            escapeCell = FindSafeEscapeCell(pawn, _ => true, standableOnly: true, avoidFire: true);
-        if (!escapeCell.IsValid)
-            escapeCell = FindSafeEscapeCell(pawn, _ => true, standableOnly: false, avoidFire: false);
-
+        IntVec3 escapeCell = FindEscape(pawn, hazardMap, order, vulnerable);
         if (!escapeCell.IsValid)
         {
-            data.NextHazardEvadeTick = GenTicks.TicksGame + FailedEvadeRetryTicks;
+            data.NextHazardEvadeTick = tick + FailedEvadeRetryTicks;
             return null;
         }
 
@@ -52,38 +53,62 @@ public sealed class JobGiver_EvadeHazard : ThinkNode_JobGiver
         return job;
     }
 
-    private static IntVec3 FindSafeEscapeCell(Pawn pawn, Predicate<IntVec3> areaFilter, bool standableOnly, bool avoidFire)
+    private static IntVec3 FindEscape(Pawn pawn, AutoDraftMap hazardMap, CombatOrder order, bool? vulnerable)
     {
         Map map = pawn.Map;
         IntVec3 start = pawn.Position;
-        Thing nearestThreat = DefenseTactics.FindNearestThreat(pawn, false);
-        IntVec3 bestCell = IntVec3.Invalid;
-        float bestScore = float.NegativeInfinity;
+        Thing nearestThreat = null;
+        bool checkedThreats = false;
+        IntVec3 escapeCell = IntVec3.Invalid;
+        if (order == CombatOrder.Defend && hazardMap.DefensePostArea is { TrueCount: > 0 } defendArea)
+            escapeCell = FindSafeEscapeCell(defendArea, standableOnly: true, avoidFire: true);
+        if (!escapeCell.IsValid)
+            escapeCell = FindSafeEscapeCell(null, standableOnly: true, avoidFire: true);
+        if (!escapeCell.IsValid)
+            escapeCell = FindSafeEscapeCell(null, standableOnly: false, avoidFire: false);
 
-        map.floodFiller.FloodFill(start,
-            cell => cell == start ||
-                (areaFilter(cell) && start.DistanceToSquared(cell) <= MaxEvadeRadius * MaxEvadeRadius &&
-                 (!avoidFire || !FireUtility.ContainsStaticFire(cell, map)) &&
-                 (standableOnly
-                     ? JobGiver_DefendArea.CanTraverseStandable(pawn, map, cell)
-                     : JobGiver_DefendArea.CanTraverse(pawn, map, cell))),
-            cell =>
-            {
-                if (cell == start || !JobGiver_DefendArea.AvailablePost(pawn, cell))
-                    return;
+        return escapeCell;
 
-                float dist = (float)Math.Sqrt(start.DistanceToSquared(cell));
-                float cover = nearestThreat != null
-                    ? CoverUtility.CalculateOverallBlockChance(cell, nearestThreat.Position, map)
-                    : 0f;
-                float score = -dist * 5f + cover * 2.5f;
-                if (score > bestScore)
+        IntVec3 FindSafeEscapeCell(Area area, bool standableOnly, bool avoidFire)
+        {
+            IntVec3 bestCell = IntVec3.Invalid;
+            float bestScore = float.NegativeInfinity;
+
+            map.floodFiller.FloodFill(start,
+                cell => cell == start ||
+                    ((area == null || area[cell]) && start.DistanceToSquared(cell) <= MaxEvadeRadius * MaxEvadeRadius &&
+                     (!avoidFire || !FireUtility.ContainsStaticFire(cell, map)) &&
+                     (standableOnly
+                         ? JobGiver_DefendArea.CanTraverseStandable(pawn, map, cell)
+                         : JobGiver_DefendArea.CanTraverse(pawn, map, cell))),
+                cell =>
                 {
-                    bestScore = score;
-                    bestCell = cell;
-                }
-            }, maxCellsToProcess: MaxEvadeCells);
+                    if (cell == start)
+                        return;
 
-        return bestCell;
+                    float distanceScore = -(float)Math.Sqrt(start.DistanceToSquared(cell)) * 5f;
+                    float maxScore = distanceScore + (nearestThreat == null ? 0f : CoverWeight);
+                    if (maxScore <= bestScore || !JobGiver_DefendArea.AvailablePost(pawn, cell, hazardMap, ref vulnerable))
+                        return;
+
+                    if (!checkedThreats)
+                    {
+                        nearestThreat = DefenseTactics.FindNearestThreat(pawn, false);
+                        checkedThreats = true;
+                    }
+
+                    float cover = nearestThreat != null
+                        ? CoverUtility.CalculateOverallBlockChance(cell, nearestThreat.Position, map)
+                        : 0f;
+                    float score = distanceScore + cover * CoverWeight;
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestCell = cell;
+                    }
+                }, maxCellsToProcess: MaxEvadeCells);
+
+            return bestCell;
+        }
     }
 }

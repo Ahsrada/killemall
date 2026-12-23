@@ -10,6 +10,11 @@ namespace KillEmAll.Storage
         internal int NextDefenseSearchTick;
         internal int NextCoverUpgradeTick;
         internal int NextHazardEvadeTick;
+        internal MeleeMiss DefenseMiss, HomeMiss;
+
+        internal sealed record MeleeMiss(int RetryAt, IntVec3 Origin, Area Primary, int Revision,
+            int? BlockedDoorRevision, IntVec3[] Posts);
+
         private bool defending;
 
         internal CombatOrder Order
@@ -22,6 +27,7 @@ namespace KillEmAll.Storage
                 NextDefenseSearchTick = 0;
                 NextCoverUpgradeTick = 0;
                 NextHazardEvadeTick = 0;
+                DefenseMiss = HomeMiss = null;
             }
         }
 #endif

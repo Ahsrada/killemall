@@ -7,11 +7,13 @@ namespace KillEmAll;
 
 public sealed class JobDriver_EvadeHazard : JobDriver
 {
+    private AutoDraftMap hazards;
+    private AutoDraftMap Hazards => hazards ??= Map.GetComponent<AutoDraftMap>();
     private IntVec3 Destination => job.targetA.Cell;
 
     public override bool TryMakePreToilReservations(bool errorOnFailed)
     {
-        if (!Destination.InBounds(Map) || !JobGiver_DefendArea.AvailablePost(pawn, Destination))
+        if (!Destination.InBounds(Map) || !JobGiver_DefendArea.AvailablePost(pawn, Destination, Hazards))
             return false;
         Map.pawnDestinationReservationManager.Reserve(pawn, job, Destination);
         return true;
@@ -30,7 +32,7 @@ public sealed class JobDriver_EvadeHazard : JobDriver
             return JobCondition.Succeeded;
 
         if ((pawn.IsHashIntervalTick(10) || pawn.Position.DistanceToSquared(Destination) <= 2) &&
-            !JobGiver_DefendArea.AvailablePost(pawn, Destination))
+            !JobGiver_DefendArea.AvailablePost(pawn, Destination, Hazards))
             return JobCondition.Succeeded;
         return JobCondition.Ongoing;
     }

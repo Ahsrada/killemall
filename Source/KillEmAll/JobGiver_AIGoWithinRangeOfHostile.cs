@@ -10,10 +10,20 @@ namespace KillEmAll
         {
             var bestDistSq = int.MaxValue;
             var bestTarget = LocalTargetInfo.Invalid;
-            var potentialTargetsFor = pawn.Map.attackTargetsCache.GetPotentialTargetsFor(pawn);
+            var map = pawn.Map;
+            var position = pawn.Position;
+            var potentialTargetsFor = map.attackTargetsCache.GetPotentialTargetsFor(pawn);
 
             foreach (var target in potentialTargetsFor)
             {
+                var dest = target.Thing;
+                if (dest == null || dest.Map != map)
+                    continue;
+
+                var squared = dest.Position.DistanceToSquared(position);
+                if (squared >= bestDistSq)
+                    continue;
+
                 if (target.ThreatDisabled(pawn))
                     continue;
                 if (!AttackTargetFinder.IsAutoTargetable(target))
@@ -21,33 +31,23 @@ namespace KillEmAll
                 if (!GenHostility.IsActiveThreatToPlayer(target))
                     continue;
 
-                var dest = target.Thing;
-                if (dest == null || dest.Map != pawn.Map)
-                    continue;
-
-                var targetPawn = dest as Pawn;
-                if (targetPawn != null)
+                if (dest is Pawn targetPawn)
                 {
                     if (targetPawn.NonHumanlikeOrWildMan() && !targetPawn.IsAttacking())
                         continue;
                     if (!targetPawn.IsCombatant() &&
-                        !GenSight.LineOfSightToThing(pawn.Position, targetPawn, pawn.Map))
+                        !GenSight.LineOfSightToThing(position, targetPawn, map))
                         continue;
                 }
 
-                var squared = dest.Position.DistanceToSquared(pawn.Position);
-                if (squared >= bestDistSq)
-                    continue;
-
-                LocalTargetInfo approach;
-                if (!TryFindApproachTarget(pawn, dest, out approach))
+                if (!TryFindApproachTarget(pawn, dest, out var approach))
                     continue;
 
                 bestDistSq = squared;
                 bestTarget = approach;
             }
 
-            if (!bestTarget.IsValid)
+            if (!bestTarget.IsValid || bestTarget.Cell == position)
                 return null;
 
             var job = JobMaker.MakeJob(JobDefOf.Goto, bestTarget);
@@ -82,12 +82,13 @@ namespace KillEmAll
             var bestCell = IntVec3.Invalid;
             var bestDistSq = int.MaxValue;
             var map = pawn.Map;
+            var position = pawn.Position;
             foreach (var cell in GenAdj.CellsAdjacent8WayAndInside(dest))
             {
                 if (!cell.InBounds(map) || !cell.Walkable(map))
                     continue;
 
-                var distSq = cell.DistanceToSquared(pawn.Position);
+                var distSq = cell.DistanceToSquared(position);
                 if (distSq >= bestStandableDistSq && distSq >= bestDistSq)
                     continue;
                 if (!pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))

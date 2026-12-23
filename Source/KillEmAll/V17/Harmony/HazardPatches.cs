@@ -16,8 +16,11 @@ internal static class ExplosiveLaunchPatch
             .OrderByDescending(m => m.GetParameters().Length)
             .First();
 
-    private static void Postfix(Projectile __instance, Vector3 ___destination) =>
-        __instance.Map?.GetComponent<AutoDraftMap>()?.NotifyExplosiveLaunched(__instance, IntVec3.FromVector3(___destination));
+    private static void Postfix(Projectile __instance, Vector3 ___destination)
+    {
+        if (__instance.def?.projectile is { explosionRadius: > 0f } props)
+            __instance.Map?.GetComponent<AutoDraftMap>()?.NotifyExplosiveLaunched(__instance, IntVec3.FromVector3(___destination), props);
+    }
 }
 
 [HarmonyPatch(typeof(Projectile_Explosive), "Impact")]
@@ -45,7 +48,7 @@ internal static class FireSpawnHazardPatch
 {
     private static void Postfix(Fire __instance, Map map, bool respawningAfterLoad)
     {
-        if (!respawningAfterLoad && __instance.parent == null)
+        if (!respawningAfterLoad && __instance.parent == null && Base.Settings.EvadeHazards)
             map?.GetComponent<AutoDraftMap>()?.NotifyCellHazard(__instance.Position, isToxGas: false);
     }
 }
@@ -93,14 +96,19 @@ internal static class ToxGasAddPatch
 {
     private static void Postfix(Map ___map, IntVec3 cell, GasType gasType, int amount)
     {
-        if (gasType == GasType.ToxGas && amount > 0)
+        if (gasType == GasType.ToxGas && amount > 0 && Base.Settings.EvadeHazards)
             ___map?.GetComponent<AutoDraftMap>()?.NotifyCellHazard(cell, isToxGas: true);
     }
 }
 
-[HarmonyPatch(typeof(GasUtility), nameof(GasUtility.PawnGasEffectsTickInterval))]
-internal static class PawnToxGasExposurePatch
+// Vanilla diffusion and dissipation use the integer-index overload.
+[HarmonyPatch(typeof(GasGrid), nameof(GasGrid.SetDirect),
+    new[] { typeof(IntVec3), typeof(byte), typeof(byte), typeof(byte), typeof(byte) })]
+internal static class DirectToxGasPatch
 {
-    private static void Postfix(Pawn pawn) =>
-        pawn?.Map?.GetComponent<AutoDraftMap>()?.NotifyPawnInToxGas(pawn);
+    private static void Postfix(GasGrid __instance, Map ___map, IntVec3 c, byte toxic)
+    {
+        if (toxic > 0 && !__instance.CalculateGasEffects && Base.Settings.EvadeHazards)
+            ___map?.GetComponent<AutoDraftMap>()?.NotifyCellHazard(c, isToxGas: true);
+    }
 }

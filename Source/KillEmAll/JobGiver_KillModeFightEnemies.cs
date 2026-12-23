@@ -74,8 +74,15 @@ namespace KillEmAll
             req.target = enemyTarget;
             req.verb = verb;
             req.maxRangeFromTarget = verb.EffectiveRange;
-            req.wantCoverFromTarget = verb.EffectiveRange > 5f;
+            req.wantCoverFromTarget = req.maxRangeFromTarget > 5f;
+#if NET10_0_OR_GREATER
+            var hazards = pawn.Map.GetComponent<AutoDraftMap>();
+            bool? vulnerable = null;
+            // CastPositionFinder checks the destination reservation before selecting a cell.
+            req.validator = cell => JobGiver_DefendArea.AvailablePost(pawn, cell, hazards, ref vulnerable, checkReservation: false);
+#else
             req.validator = cell => IsValidAssaultShootingCell(pawn, cell);
+#endif
             return CastPositionFinder.TryFindCastPosition(req, out dest);
         }
         protected override bool ExtraTargetValidator(Pawn pawn, Thing target)

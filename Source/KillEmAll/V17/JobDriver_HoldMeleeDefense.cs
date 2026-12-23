@@ -15,6 +15,8 @@ public static class DefenseMeleeJobDefOf
 
 public sealed class JobDriver_HoldMeleeDefense : JobDriver
 {
+    private AutoDraftMap defense;
+
     internal static Job MakeJob(Area area, int recheckTicks)
     {
         Job hold = JobMaker.MakeJob(DefenseMeleeJobDefOf.KEA_HoldMeleeDefense);
@@ -58,7 +60,7 @@ public sealed class JobDriver_HoldMeleeDefense : JobDriver
         IntVec3 position = pawn.Position;
         Area area = job.source as Area;
         bool inScopedArea = area != null &&
-            (area == map.areaManager.Home || area == map.GetComponent<AutoDraftMap>().DefensePostArea) &&
+            (area == map.areaManager.Home || area == (defense ??= map.GetComponent<AutoDraftMap>()).DefensePostArea) &&
             area[position];
         Pawn meleeThreat = pawn.mindState?.MeleeThreatStillThreat == true ? pawn.mindState.meleeThreat : null;
         if (!inScopedArea && meleeThreat == null)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <KEA_Gizmo_Toggle_Label>Kill'em All</KEA_Gizmo_Toggle_Label>
-  <KEA_Gizmo_Toggle_Description>돌격을 켜거나 끕니다. 돌격 중인 림은 적을 찾아가 공격합니다. 모드 설정에서 수면 욕구가 10% 이하일 때 고주스를 자동 복용하도록 설정할 수 있습니다.</KEA_Gizmo_Toggle_Description>
+  <KEA_Gizmo_Toggle_Description>돌격을 켜거나 끕니다. 돌격 중인 림은 적을 찾아가 공격합니다.</KEA_Gizmo_Toggle_Description>
   <KEA_Gizmo_Defending_Description>방어 중입니다. 누르면 돌격으로 전환합니다. 이후에는 직접 소집을 해제해야 합니다.</KEA_Gizmo_Defending_Description>
 </LanguageData>

@@ -8,7 +8,25 @@ namespace KillEmAll
     {
         public static Base Instance { get; private set; }
 
-        public ExtendedDataStorage ExtendedDataStorage => Current.Game?.World?.GetComponent<ExtendedDataStorage>();
+        // A Mod survives returning to the main menu. Don't retain a previous save's world.
+        private System.WeakReference<ExtendedDataStorage> cachedStorage;
+
+        public ExtendedDataStorage ExtendedDataStorage
+        {
+            get
+            {
+                var world = Current.Game?.World;
+                if (world == null)
+                    return null;
+                if (cachedStorage != null && cachedStorage.TryGetTarget(out var data) && data.world == world)
+                    return data;
+
+                data = world.GetComponent<ExtendedDataStorage>();
+                if (data != null)
+                    cachedStorage = new System.WeakReference<ExtendedDataStorage>(data);
+                return data;
+            }
+        }
 
         public Base(ModContentPack content) : base(content)
         {

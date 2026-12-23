@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <KEA_TakeDefensePost.reportString>방어 위치로 이동 중.</KEA_TakeDefensePost.reportString>
+  <KEA_TakeMeleeCover.reportString>매복할 엄폐 위치로 이동 중.</KEA_TakeMeleeCover.reportString>
   <KEA_DefendHomeMelee.reportString>주거구역 안의 적에게 접근 중.</KEA_DefendHomeMelee.reportString>
   <KEA_HoldMeleeDefense.reportString>위치를 지키는 중.</KEA_HoldMeleeDefense.reportString>
   <KEA_EvadeHazard.reportString>위험을 회피하는 중.</KEA_EvadeHazard.reportString>

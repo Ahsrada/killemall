@@ -17,6 +17,15 @@ public sealed partial class AutoDraftMap
     private HashSet<Pawn> autoDrafted = new();
     private HashSet<int> manuallyReleased = new();
 
+    public override void FinalizeInit()
+    {
+        base.FinalizeInit();
+        map.events.RegionsRoomsChanged += InvalidateDefenseRoutes;
+        map.events.DoorOpened += OnDoorOpened;
+    }
+
+    private void OnDoorOpened(Building_Door door) => DoorRevision++;
+
     public override void MapComponentTick()
     {
         int tick = Find.TickManager.TicksGame;
@@ -26,19 +35,26 @@ public sealed partial class AutoDraftMap
             return;
         raidAssaultCheckPending = false;
 
-        if (!Base.Settings.AutoDraftEnabled || !map.IsPlayerHome)
+        var settings = Base.Settings;
+        if (!settings.AutoDraftEnabled)
         {
             EndAlarm();
             return;
         }
 
-        bool checkRaids = Base.Settings.DraftOnRaidAssault && assaultingRaids.Count != 0;
+        bool checkRaids = settings.DraftOnRaidAssault && assaultingRaids.Count != 0;
         if (alarmClearTick == Inactive)
         {
             bool potentialThreat = checkRaids ||
                 (scanRange && map.attackTargetsCache.TargetsHostileToColony.Count != 0);
             if (!potentialThreat || !HasEnrolledColonist())
                 return;
+        }
+
+        if (!map.IsPlayerHome)
+        {
+            EndAlarm();
+            return;
         }
 
         if ((checkRaids && HasAssaultingRaid()) || (scanRange && HasThreatInRange()))
@@ -58,6 +74,8 @@ public sealed partial class AutoDraftMap
 
     public override void MapRemoved()
     {
+        map.events.RegionsRoomsChanged -= InvalidateDefenseRoutes;
+        map.events.DoorOpened -= OnDoorOpened;
         EndAlarm();
         ClearRaidAssaults();
         ClearHazards();
@@ -86,8 +104,8 @@ public sealed partial class AutoDraftMap
     {
         foreach (Pawn pawn in EnrolledResponders())
         {
-            if (!enrolledSpawned.Contains(pawn) || !IsSpawnedFreeColonist(pawn) ||
-                pawn.Drafted || manuallyReleased.Contains(pawn.thingIDNumber) ||
+            if (pawn.Drafted || manuallyReleased.Contains(pawn.thingIDNumber) ||
+                !enrolledSpawned.Contains(pawn) || !IsSpawnedFreeColonist(pawn) ||
                 !pawn.IsColonistPlayerControlled || pawn.Deathresting || pawn.Suspended ||
                 pawn.carryTracker?.CarriedThing is Pawn ||
                 !KillMode.CanUse(pawn) ||
@@ -122,6 +140,7 @@ public sealed partial class AutoDraftMap
         if (pawn.Map == map)
             return;
 
+        SetSpawnedCombatant(pawn, null);
         SetSpawnedEnrollment(pawn, false);
         ReleaseAutoDraft(pawn);
     }

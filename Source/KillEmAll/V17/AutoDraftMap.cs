@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KillEmAll.Storage;
 using LudeonTK;
 using RimWorld;
 using Verse;
@@ -10,6 +11,7 @@ public sealed partial class AutoDraftMap : MapComponent
 {
     private HomeAlarmRange range;
     private readonly HashSet<Pawn> enrolledSpawned = new();
+    private readonly Dictionary<Pawn, ExtendedPawnData> orderedSpawned = new();
     private Pawn[] enrolledSnapshot;
 
     public AutoDraftMap(Map map) : base(map) { }
@@ -36,17 +38,47 @@ public sealed partial class AutoDraftMap : MapComponent
 
     internal static void NotifyPawnSpawned(Pawn pawn)
     {
-        if (IsEnrolled(pawn))
-            pawn.Map?.GetComponent<AutoDraftMap>()?.SetSpawnedEnrollment(pawn, true);
+        var data = Base.Instance.ExtendedDataStorage?.GetExistingDataFor(pawn);
+        if (data == null || (!data.AutoDraftEnrolled && data.Order == CombatOrder.Off))
+            return;
+
+        var component = pawn.Map?.GetComponent<AutoDraftMap>();
+        if (component == null)
+            return;
+        if (data.AutoDraftEnrolled)
+            component.SetSpawnedEnrollment(pawn, true);
+        component.SetSpawnedCombatant(pawn, data);
     }
 
     internal void RebuildEnrolledPawns()
     {
         ClearEnrolledPawns();
+        orderedSpawned.Clear();
+        var store = Base.Instance.ExtendedDataStorage;
+        if (store == null)
+            return;
+
         // The pawn registry omits inactive pawns, which can recover without respawning.
         foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Pawn))
-            if (thing is Pawn pawn && IsEnrolled(pawn))
+        {
+            if (thing is not Pawn pawn || store.GetExistingDataFor(pawn) is not { } data)
+                continue;
+
+            if (data.AutoDraftEnrolled)
                 enrolledSpawned.Add(pawn);
+            SetSpawnedCombatant(pawn, data);
+        }
+    }
+
+    internal IReadOnlyCollection<Pawn> ActiveCombatants => orderedSpawned.Keys;
+
+    // Keep an order through temporary ineligibility so recovery needs no roster scan.
+    internal void SetSpawnedCombatant(Pawn pawn, ExtendedPawnData data)
+    {
+        if (data is { Order: not CombatOrder.Off } && pawn.Spawned && pawn.Map == map)
+            orderedSpawned[pawn] = data;
+        else
+            orderedSpawned.Remove(pawn);
     }
 
     private void SetSpawnedEnrollment(Pawn pawn, bool enrolled)
